@@ -1,0 +1,24 @@
+version: "3.8"
+
+services:
+  channel-hub:
+    build: .
+    image: allornothing/channel-hub:latest
+    container_name: channel-hub
+    restart: unless-stopped
+    ports:
+      - "8085:8085"
+    environment:
+      - PORT=8085
+      - DATA_DIR=/config
+      # - PUBLIC_URL=http://192.168.1.50:8085
+      # - HW_ENCODER=vaapi        # nvenc | vaapi | qsv | videotoolbox
+      # - ADMIN_USER=admin        # set with ADMIN_PASSWORD to require dashboard/API login
+      # - ADMIN_PASSWORD=changeme
+      # - STREAM_TOKEN=changeme   # required as ?token=... on /stream and /hls; auto-embedded in generated M3U/lineup URLs
+      # - ENCRYPTION_KEY=         # 32 bytes base64; omit to auto-generate and persist under /config/secret.key
+    volumes:
+      - ./config:/config
+      - /path/to/your/media:/media:ro
+    devices: []
+      # - /dev/dri:/dev/dri   # uncomment for VAAPI/QSV hardware transcoding

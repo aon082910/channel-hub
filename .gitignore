@@ -1,0 +1,9 @@
+node_modules/
+server/dist/
+server/public/
+*.tsbuildinfo
+.env
+
+# local test/dev volumes
+data/
+config/
