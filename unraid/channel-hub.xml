@@ -9,6 +9,10 @@
   <Privileged>false</Privileged>
   <Support>https://github.com/aon082910/channel-hub/issues</Support>
   <Project>https://github.com/aon082910/channel-hub</Project>
+  <TemplateURL>https://raw.githubusercontent.com/aon082910/AoN-Unraid-Apps/main/Channel-Hub/channel-hub.xml</TemplateURL>
+  <ReadMe>https://raw.githubusercontent.com/aon082910/channel-hub/master/README.md</ReadMe>
+  <Icon>https://raw.githubusercontent.com/aon082910/AoN-Unraid-Apps/main/Channel-Hub/icon.png</Icon>
+  <WebUI>http://[IP]:[PORT:8085]/</WebUI>
   <Overview>
 Self-hosted, open clone of Curacast's feature set: turn your Plex/Jellyfin/Emby
 library or local media folders into 24/7 broadcast-style channels with a real
@@ -22,15 +26,25 @@ commercials importer from archive.org. No license server, nothing phones
 home -- point it at your media, add channels, and go.
   </Overview>
   <Category>MediaApp:Video</Category>
-  <WebUI>http://[IP]:[PORT:8085]/</WebUI>
-  <Icon>https://raw.githubusercontent.com/aon082910/channel-hub/master/unraid/icon.png</Icon>
+  <ExtraSearchTerms>live tv channel epg xmltv m3u hdhomerun plex jellyfin emby dvr curacast broadcast bumper commercial</ExtraSearchTerms>
+  <Requires/>
+  <Changes>
+### 1.0.0
+Initial release. Channel builder from Plex/Jellyfin/Emby or local folders, XMLTV/M3U/
+HDHomeRun emulation, dayparting, bumper and mid-show commercial breaks, animated
+"Returning Soon" filler, DVR recording, in-browser casting, viewer profiles, and an
+archive.org public-domain commercials importer.
+  </Changes>
+  <Date>2026-09-06</Date>
+  <License>MIT</License>
+  <MinVer>6.9</MinVer>
+
   <ExtraParams/>
   <PostArgs/>
   <CPUset/>
   <DateInstalled/>
   <DonateText/>
   <DonateLink/>
-  <Requires/>
 
   <Config Name="WebUI Port" Target="8085" Default="8085" Mode="tcp" Description="Web dashboard and stream/EPG/M3U port" Type="Port" Display="always" Required="true" Mask="false">8085</Config>
 
