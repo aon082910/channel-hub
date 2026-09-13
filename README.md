@@ -5,10 +5,9 @@
 Source: [github.com/aon082910/channel-hub](https://github.com/aon082910/channel-hub) ·
 Image: [hub.docker.com/r/allornothing/channel-hub](https://hub.docker.com/r/allornothing/channel-hub)
 
-Self-hosted 24/7 "live TV" channels built from your own media library — inspired by the
-feature set of [Curacast](https://curacast.tv/) (turn Plex/Jellyfin/Emby/local files into
-broadcast-style channels with a real EPG). Built independently as an MVP-scoped clone; no
-Curacast code, assets, or branding are used.
+Self-hosted 24/7 "live TV" channels built from your own media library — turn
+Plex/Jellyfin/Emby/local files into broadcast-style channels with a real EPG. Built
+independently; no third-party code, assets, or branding are used.
 
 ## Feature scope (v0.2)
 
@@ -86,8 +85,7 @@ Content & discovery:
 - **Multi-profile parental locks** — optional PIN-protected "who's watching" profiles on the
   Watch page, each with its own channel allowlist; see the scope note below
 
-Not implemented (still Curacast-only): watermarks/burn-in subtitles, per-channel viewer
-analytics, licensing.
+Not yet implemented: watermarks/burn-in subtitles, per-channel viewer analytics, licensing.
 
 ### Scope note: profiles vs. dashboard auth
 
