@@ -46,7 +46,7 @@ export async function scanPlex(source: MediaSource): Promise<PlexScanResult[]> {
         year: m.year ?? null,
         libraryName: dir.title,
         durationMs: m.duration ?? part.duration ?? 0,
-        streamUrl: `${base}${part.key}?X-Plex-Token=${source.token}`,
+        streamUrl: `${base}${part.key}`, // the token is added at play time (see streamUrl.ts), never stored
         seriesTitle: dir.type === "show" ? m.grandparentTitle ?? null : null,
         seasonNumber: dir.type === "show" ? m.parentIndex ?? null : null,
         episodeNumber: dir.type === "show" ? m.index ?? null : null,

@@ -5,6 +5,7 @@ import type { Channel, ScheduledItem } from "../types.js";
 import { currentPlaybackPosition } from "./scheduler.js";
 import { buildReturningSoonArgs } from "./filler.js";
 import { recordViewerDelta } from "./health.js";
+import { resolveStreamUrl } from "./streamUrl.js";
 
 type ItemProcess = ChildProcessByStdio<null, Readable, Readable>;
 
@@ -40,7 +41,7 @@ function buildItemArgs(item: ScheduledItem, seekMs: number): string[] {
     "-hide_banner",
     "-loglevel", "error",
     ...seekArgs,
-    "-i", item.stream_url,
+    "-i", resolveStreamUrl(item),
     "-t", (Math.max(remainingMs, 100) / 1000).toFixed(2),
     ...videoCodecArgs(),
     "-c:a", "aac",

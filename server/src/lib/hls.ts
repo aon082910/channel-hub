@@ -6,6 +6,7 @@ import type { Channel, ScheduledItem } from "../types.js";
 import { currentPlaybackPosition } from "./scheduler.js";
 import { videoCodecArgs } from "./ffmpeg.js";
 import { buildReturningSoonArgs } from "./filler.js";
+import { resolveStreamUrl } from "./streamUrl.js";
 
 function itemFeedArgs(item: ScheduledItem, seekMs: number): string[] {
   if (item.synthetic?.kind === "returning_soon") {
@@ -17,7 +18,7 @@ function itemFeedArgs(item: ScheduledItem, seekMs: number): string[] {
   return [
     "-hide_banner", "-loglevel", "error",
     ...seekArgs,
-    "-i", item.stream_url,
+    "-i", resolveStreamUrl(item),
     "-t", (Math.max(remainingMs, 100) / 1000).toFixed(2),
     ...videoCodecArgs(),
     "-c:a", "aac", "-b:a", "160k",

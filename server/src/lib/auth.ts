@@ -1,4 +1,12 @@
+import crypto from "node:crypto";
 import type { NextFunction, Request, Response } from "express";
+
+/** Constant-time string compare, so a wrong password cannot be found out by timing. */
+function safeEqual(a: string, b: string): boolean {
+  const x = crypto.createHash("sha256").update(a).digest();
+  const y = crypto.createHash("sha256").update(b).digest();
+  return crypto.timingSafeEqual(x, y);
+}
 
 const ADMIN_USER = process.env.ADMIN_USER;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
@@ -13,8 +21,12 @@ export function dashboardAuth(req: Request, res: Response, next: NextFunction): 
 
   const header = req.headers.authorization;
   if (header?.startsWith("Basic ")) {
-    const [user, pass] = Buffer.from(header.slice(6), "base64").toString("utf8").split(":");
-    if (user === ADMIN_USER && pass === ADMIN_PASSWORD) return next();
+    // Split on the FIRST colon only: a password may itself contain colons.
+    const decoded = Buffer.from(header.slice(6), "base64").toString("utf8");
+    const i = decoded.indexOf(":");
+    const user = i < 0 ? decoded : decoded.slice(0, i);
+    const pass = i < 0 ? "" : decoded.slice(i + 1);
+    if (safeEqual(user, ADMIN_USER) && safeEqual(pass, ADMIN_PASSWORD)) return next();
   }
 
   res.setHeader("WWW-Authenticate", 'Basic realm="Channel-Hub"');
@@ -28,7 +40,7 @@ export function dashboardAuth(req: Request, res: Response, next: NextFunction): 
  */
 export function streamAuth(req: Request, res: Response, next: NextFunction): void {
   if (!STREAM_TOKEN) return next();
-  if (req.query.token === STREAM_TOKEN) return next();
+  if (typeof req.query.token === "string" && safeEqual(req.query.token, STREAM_TOKEN)) return next();
   res.status(401).end("Missing or invalid stream token");
 }
 

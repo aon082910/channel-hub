@@ -41,7 +41,7 @@ export async function scanJellyfin(source: MediaSource, flavor: "jellyfin" | "em
       year: item.ProductionYear ?? null,
       libraryName: item.SeriesName ?? "Library",
       durationMs: item.RunTimeTicks ? Math.round(item.RunTimeTicks / 10000) : 0,
-      streamUrl: `${base}/Videos/${item.Id}/stream?static=true&api_key=${source.token}`,
+      streamUrl: `${base}/Videos/${item.Id}/stream?static=true`, // the token is added at play time (see streamUrl.ts), never stored
       seriesTitle: isEpisode ? item.SeriesName ?? null : null,
       seasonNumber: isEpisode ? item.ParentIndexNumber ?? null : null,
       episodeNumber: isEpisode ? item.IndexNumber ?? null : null,

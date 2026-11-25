@@ -17,6 +17,7 @@ import { archiveRouter } from "./routes/archive.js";
 import { startSsdpResponder } from "./lib/ssdp.js";
 import { dashboardAuth, authEnabled } from "./lib/auth.js";
 import { initScanSchedules } from "./lib/scanScheduler.js";
+import { scrubStoredTokens } from "./lib/streamUrl.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -61,4 +62,5 @@ if (process.env.DISABLE_SSDP !== "true") {
   startSsdpResponder(port);
 }
 
+scrubStoredTokens();
 initScanSchedules();
