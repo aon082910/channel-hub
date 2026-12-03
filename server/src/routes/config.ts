@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { db, withTransaction } from "../db.js";
 import { STREAM_TOKEN } from "../lib/auth.js";
+import { stripToken } from "../lib/streamUrl.js";
 
 export const configRouter = Router();
 
@@ -92,6 +93,8 @@ configRouter.post("/import", (req, res) => {
           if (table === "media_sources" && !values.token && typeof values.id === "string" && keptTokens.has(values.id)) {
             values.token = keptTokens.get(values.id);
           }
+          // Exports made by 1.0.0 carry the source token inside stream_url. Never store it there again.
+          if (table === "media_items" && typeof values.stream_url === "string") values.stream_url = stripToken(values.stream_url);
           stmt.run(values as Record<string, string | number | null>);
         }
       }

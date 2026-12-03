@@ -100,3 +100,12 @@ test("import makes a backup, keeps saved source tokens, and leaves tables missin
   assert.ok(full.tables.media_sources[0].token, "saved token survived a token-less import");
   assert.equal(full.tables.media_items.length, 2);
 });
+
+test("importing an export from 1.0.0 does not put the token back into stream_url", async () => {
+  const full = (await api("GET", "/api/config/export?includeSecrets=true")).json;
+  const items = full.tables.media_items.map((i) => ({ ...i, stream_url: i.stream_url + (i.stream_url.includes("?") ? "&" : "?") + "X-Plex-Token=secret-plex-token" }));
+  const r = await api("POST", "/api/config/import", { body: { tables: { media_items: items } } });
+  assert.equal(r.status, 200, r.text);
+  const after = (await api("GET", "/api/config/export?includeSecrets=true")).json.tables.media_items;
+  for (const it of after) assert.doesNotMatch(it.stream_url, /secret-plex-token|X-Plex-Token/);
+});

@@ -13,9 +13,11 @@ export function resolveStreamUrl(item: { source_id: string; stream_url: string }
   if (!row?.token) return item.stream_url;
   const token = decryptSecret(row.token);
   if (!token) return item.stream_url;
-  const sep = item.stream_url.includes("?") ? "&" : "?";
-  if (row.type === "plex") return `${item.stream_url}${sep}X-Plex-Token=${encodeURIComponent(token)}`;
-  if (row.type === "jellyfin" || row.type === "emby") return `${item.stream_url}${sep}api_key=${encodeURIComponent(token)}`;
+  if (row.type !== "plex" && row.type !== "jellyfin" && row.type !== "emby") return item.stream_url;
+  const base = stripToken(item.stream_url); // never send the token twice if an old row still holds one
+  const sep = base.includes("?") ? "&" : "?";
+  if (row.type === "plex") return `${base}${sep}X-Plex-Token=${encodeURIComponent(token)}`;
+  return `${base}${sep}api_key=${encodeURIComponent(token)}`;
   return item.stream_url;
 }
 
