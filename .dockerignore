@@ -1,0 +1,36 @@
+# Keep the build context to what the Dockerfile copies:
+# package.json, server/, web/ and docker/entrypoint.sh.
+
+# Dependencies are installed inside the image (npm install --workspaces).
+node_modules/
+**/node_modules/
+
+# Build output is made again inside the image.
+server/dist/
+server/public/
+web/dist/
+*.tsbuildinfo
+
+# Local data: the database, backups and recordings must never enter an image.
+data/
+config/
+.env
+.env.*
+
+# Git, CI and local tool files.
+.git/
+.github/
+.gitattributes
+.gitignore
+.claude/
+.mcp.json
+CLAUDE.md
+graphify-out/
+
+# Not needed in the image.
+server/test/
+unraid/
+docker-compose.yml
+*.md
+*.log
+.DS_Store
