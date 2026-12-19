@@ -28,6 +28,12 @@ home -- point it at your media, add channels, and go.
   <ExtraSearchTerms>live tv channel epg xmltv m3u hdhomerun plex jellyfin emby dvr broadcast bumper commercial</ExtraSearchTerms>
   <Requires/>
   <Changes>
+### 1.1.0 (2026-12-19)
+The container no longer runs the app as root. It starts as root only to give
+/config to the PUID/PGID user (default 99:100, the Unraid default), then runs
+Channel Hub as that user. /media is not changed: the 99:100 user needs read
+access to your media share, which is the Unraid default. Adds a container
+health check, and the test suite now runs on every change.
 ### 1.0.1 (2026-12-03)
 Security update. Plex, Jellyfin and Emby tokens are no longer saved inside
 media links or shown in exports; links saved by 1.0.0 are cleaned at startup.
@@ -40,7 +46,7 @@ HDHomeRun emulation, dayparting, bumper and mid-show commercial breaks, animated
 "Returning Soon" filler, DVR recording, in-browser casting, viewer profiles, and an
 archive.org public-domain commercials importer.
   </Changes>
-  <Date>2026-12-03</Date>
+  <Date>2026-12-19</Date>
   <License>MIT</License>
   <MinVer>6.9</MinVer>
 
