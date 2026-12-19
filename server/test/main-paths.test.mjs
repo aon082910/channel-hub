@@ -122,9 +122,15 @@ test("a manual channel plays its items in order and shows in the catalog", async
 
   const n = await api("GET", `/api/channels/${channelId}/now`);
   assert.equal(n.status, 200, n.text);
-  assert.equal(n.json.now.item.title, "Pilot", "a new channel starts with its first item");
+  // The schedule is anchored to the start of the local day with a date-seeded start index,
+  // so which item is on now depends on the clock. Check what does not: one of the channel's
+  // items is playing, and the two items take turns in the upcoming list.
+  assert.ok(["Pilot", "Second"].includes(n.json.now.item.title), n.text);
   assert.ok(n.json.now.remainingMs > 0 && n.json.now.remainingMs <= 30 * 60000);
-  assert.deepEqual(n.json.upcoming.slice(0, 2).map((i) => i.title), ["Pilot", "Second"]);
+  const up = n.json.upcoming.map((i) => i.title);
+  assert.ok(up.length >= 4, n.text);
+  for (let i = 1; i < up.length; i++) assert.notEqual(up[i], up[i - 1], "sequential channel alternates its two items");
+  assert.deepEqual([...new Set(up)].sort(), ["Pilot", "Second"]);
   assert.equal((await api("GET", "/api/channels/nope/now")).status, 404);
 
   assert.equal((await api("PUT", `/api/channels/${channelId}/items`, { body: { item_ids: "x" } })).status, 400);
