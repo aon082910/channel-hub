@@ -24,6 +24,7 @@ Image: [allornothing/channel-hub](https://hub.docker.com/r/allornothing/channel-
 | `/media` | `/mnt/user/media` | Your media (read-only is fine) |
 | `PUBLIC_URL` | none | The LAN address your players will use, so links come out right |
 | `HW_ENCODER` | none | Optional hardware transcoding |
+| `PUID` / `PGID` | `99` / `100` | The container starts as root, fixes ownership of `/config` only, then runs as this user. `/media` is never changed, so make sure this user can read it |
 
 To let Plex auto-discover the channels, set the network type to **Host**. In bridge mode you can still add Channel-Hub by hand as a tuner.
 
