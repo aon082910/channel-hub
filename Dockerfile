@@ -10,7 +10,7 @@ RUN npm run build
 
 FROM node:22-bookworm-slim
 RUN apt-get update \
- && apt-get install -y --no-install-recommends ffmpeg \
+ && apt-get install -y --no-install-recommends ffmpeg gosu \
  && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
@@ -21,9 +21,18 @@ COPY --from=build /app/node_modules ./node_modules
 
 ENV NODE_ENV=production \
     PORT=8085 \
-    DATA_DIR=/config
+    DATA_DIR=/config \
+    PUID=99 \
+    PGID=100
 
 VOLUME ["/config", "/media"]
 EXPOSE 8085
 
+COPY docker/entrypoint.sh /entrypoint.sh
+RUN chmod 755 /entrypoint.sh
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:8085/lineup_status.json').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+
+ENTRYPOINT ["/entrypoint.sh"]
 CMD ["node", "server/dist/index.js"]
