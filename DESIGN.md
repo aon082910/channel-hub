@@ -4,19 +4,19 @@ Read this before you change `web/src/style.css` or the pages in `web/src/`. It i
 
 ## Reference
 
-**ErsatzTV** (ersatztv.org, the self-hosted live TV channel server). Channel-Hub does the same job for the same people, so it should feel familiar to them. Values below come from the dark theme in its source, `MainLayout.razor` in github.com/ErsatzTV/ErsatzTV (read 2026-12-20): black app bar `#121212`, side menu and panels `#1f1f1f`, page `#272727`, green `#009000` and `#00c000`, teal `#00c0c0`.
+**ErsatzTV** (ersatztv.org, the self-hosted live TV channel server). Channel-Hub does the same job for the same people, so it should feel familiar to them. Values below come from the dark theme in its source, `MainLayout.razor` in github.com/ErsatzTV/ErsatzTV (read 2026-12-20): black app bar `#121212`, side menu and panels `#1f1f1f`, page `#272727`. Its greens and teal are not used.
 
 - A black bar on top with the name on the left and M3U and XMLTV links on the right.
 - A side menu in groups: Channels, Media, System.
 - Dark gray panels with a title and a line under it. Tables do most of the work.
-- Green means go: main buttons, the current page, running.
+- Green means on: the current page, on now, running. Main buttons and links are blue, like our own icon.
 
 What we change on purpose:
 
-- Main buttons are `#007a00`, a little darker than the reference, so white text passes 4.5:1.
+- Main buttons are our own blue `#2f62c9`, with white text above 4.5:1.
 - Buttons are in sentence case, not capitals.
 - We use Roboto if it is installed, else the system font. Nothing is loaded from other sites.
-- No logo, icons or wording from the reference. Dark only, as before.
+- No logo, icons, main color or wording from the reference. Dark only, as before.
 
 ## Colors
 
@@ -28,9 +28,9 @@ What we change on purpose:
 | `--field` | `#161616` | Inputs, code, boxes inside a card. |
 | `--border` / `--control` | `#3a3a3a` / `#8a8a8a` | Lines / input and quiet button lines. |
 | `--text` / `--muted` | `#e9e9e9` / `#b8b8b8` | Text / labels and hints. |
-| `--cta` | `#007a00` | Main buttons, checkboxes. |
-| `--green` | `#00c000` | Current page, channel numbers, running, field focus. |
-| `--accent` | `#00c0c0` | Links and keyboard focus. |
+| `--cta` | `#2f62c9` | Main buttons, checkboxes. |
+| `--green` | `#4cc38a` | Current page, channel numbers, running, field focus. |
+| `--accent` | `#8ab4ff` | Links and keyboard focus. |
 | `--bad` | `#ff8a80` | Errors and Delete. |
 | `--bumper` | `#4a3300` | Bumpers in the guide. |
 
@@ -58,7 +58,7 @@ What we change on purpose:
 
 ## Forms and buttons
 
-- Main button green, one per form. `secondary` has a gray line. `danger` is red text without a line.
+- Main button blue, one per form. `secondary` has a gray line. `danger` is red text without a line.
 - A link that looks like a button is `<a className="button">`, never a button inside a link.
 - Labels sit above fields. A checkbox uses `label.check`.
 
