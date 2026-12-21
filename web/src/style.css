@@ -1,4 +1,4 @@
-/* Look: ErsatzTV. Rules in DESIGN.md (repo root). Dark only. */
+/* Layout: ErsatzTV. Colors: our own. Rules in DESIGN.md (repo root). Dark only. */
 :root {
   color-scheme: dark;
   --bg: #272727;
@@ -10,11 +10,11 @@
   --text: #e9e9e9;
   --muted: #b8b8b8;
   --hover: rgb(255 255 255 / 0.08);
-  --cta: #007a00;
-  --cta-hover: #006400;
-  --green: #00c000;
-  --green-soft: #1e3a1e;
-  --accent: #00c0c0;
+  --cta: #2f62c9;
+  --cta-hover: #254fa5;
+  --green: #4cc38a;
+  --green-soft: #1c3a2c;
+  --accent: #8ab4ff;
   --bad: #ff8a80;
   --bumper: #4a3300;
   --bumper-ink: #f0c890;
