@@ -28,6 +28,11 @@ home -- point it at your media, add channels, and go.
   <ExtraSearchTerms>live tv channel epg xmltv m3u hdhomerun plex jellyfin emby dvr broadcast bumper commercial</ExtraSearchTerms>
   <Requires/>
   <Changes>
+### 1.2.0 (2026-12-21)
+New look for every page: black top bar, grouped side menu, green on dark gray.
+The Channels page starts with the channel list. The TV guide has time marks,
+keeps channel names in place and marks what is on now. Tables scroll inside
+their own box on phones.
 ### 1.1.0 (2026-12-19)
 The container no longer runs the app as root. It starts as root only to give
 /config to the PUID/PGID user (default 99:100, the Unraid default), then runs
