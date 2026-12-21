@@ -51,7 +51,7 @@ export default function ProfilesPage() {
               PIN (optional)
               <input type="password" inputMode="numeric" value={form.pin} onChange={(e) => setForm({ ...form, pin: e.target.value })} placeholder="e.g. 1234" />
             </label>
-            <label style={{ flexDirection: "row", alignItems: "center", gap: "0.4rem" }}>
+            <label className="check">
               <input type="checkbox" checked={form.restrictChannels} onChange={(e) => setForm({ ...form, restrictChannels: e.target.checked })} />
               Restrict to specific channels
             </label>
@@ -59,7 +59,7 @@ export default function ProfilesPage() {
           {form.restrictChannels && (
             <div className="card" style={{ maxHeight: 200, overflowY: "auto" }}>
               {channels.map((c) => (
-                <label key={c.id} className="row" style={{ flexDirection: "row", alignItems: "center" }}>
+                <label key={c.id} className="check">
                   <input type="checkbox" checked={form.allowedIds.has(c.id)} onChange={() => toggleChannel(c.id)} />
                   {c.number} — {c.name}
                 </label>
@@ -71,6 +71,7 @@ export default function ProfilesPage() {
       </div>
 
       <div className="card">
+        <div className="table-wrap">
         <table>
           <thead><tr><th>Name</th><th>PIN</th><th>Channels</th><th /></tr></thead>
           <tbody>
@@ -79,12 +80,13 @@ export default function ProfilesPage() {
                 <td>{p.name}</td>
                 <td>{p.hasPin ? "locked" : "—"}</td>
                 <td>{p.allowed_channel_ids ? `${JSON.parse(p.allowed_channel_ids).length} allowed` : "all channels"}</td>
-                <td><button className="danger" onClick={() => api.deleteProfile(p.id).then(load)}>Delete</button></td>
+                <td className="actions"><button className="danger" onClick={() => api.deleteProfile(p.id).then(load)}>Delete</button></td>
               </tr>
             ))}
             {profiles.length === 0 && <tr><td colSpan={4} style={{ color: "var(--muted)" }}>No profiles yet — Watch works for anyone with dashboard access.</td></tr>}
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   );

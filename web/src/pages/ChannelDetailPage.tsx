@@ -71,11 +71,14 @@ export default function ChannelDetailPage() {
         <h2>{channel.name} <span style={{ color: "var(--muted)" }}>#{channel.number}</span></h2>
         <p>Now playing: <strong>{now?.item?.title ?? "—"}</strong></p>
         <h3>Up next</h3>
-        <ol>
+        <ul className="next">
           {upcoming.slice(0, 10).map((u, i) => (
-            <li key={i}>{u.title} <span style={{ color: "var(--muted)" }}>({new Date(u.startMs).toLocaleTimeString()})</span></li>
+            <li key={i}>
+              <time>{new Date(u.startMs).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</time>
+              {u.title}
+            </li>
           ))}
-        </ol>
+        </ul>
       </div>
 
       <div className="card">
@@ -106,7 +109,7 @@ export default function ChannelDetailPage() {
           </div>
           <div className="row">
             {DAY_LABELS.map((label, i) => (
-              <label key={i} style={{ flexDirection: "row", alignItems: "center", gap: "0.35rem" }}>
+              <label key={i} className="check">
                 <input type="checkbox" checked={days.has(i)} onChange={() => toggleDay(i)} />
                 {label}
               </label>
@@ -115,6 +118,7 @@ export default function ChannelDetailPage() {
           <button type="submit">Add Daypart</button>
         </form>
 
+        <div className="table-wrap">
         <table style={{ marginTop: "1rem" }}>
           <thead><tr><th>Name</th><th>Days</th><th>Window</th><th>Priority</th><th /></tr></thead>
           <tbody>
@@ -124,13 +128,14 @@ export default function ChannelDetailPage() {
                 <td>{DAY_LABELS.filter((_, i) => dp.days_mask & (1 << i)).join(", ")}</td>
                 <td>{minutesToHHMM(dp.start_minute)}–{minutesToHHMM(dp.end_minute)}</td>
                 <td>{dp.priority}</td>
-                <td>
+                <td className="actions">
                   <button className="danger" onClick={() => id && api.deleteDaypart(id, dp.id).then(load)}>Delete</button>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   );

@@ -102,6 +102,31 @@ export default function ChannelsPage() {
   return (
     <div>
       <div className="card">
+        <h2>Channels</h2>
+        <div className="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Name</th><th>Mode</th><th>Sort</th><th /></tr></thead>
+          <tbody>
+            {channels.map((c) => (
+              <tr key={c.id}>
+                <td className="num">{c.number}</td>
+                <td><Link to={`/channels/${c.id}`}>{c.name}</Link></td>
+                <td>{c.mode}</td>
+                <td>{c.sort_mode.replace("_", " ")}</td>
+                <td className="actions">
+                  <Link className="button secondary" to={`/watch/${c.number}`}>Watch</Link>
+                  <a className="button secondary" href={`/stream/${c.id}`} target="_blank" rel="noreferrer">Raw Stream</a>
+                  <button className="danger" onClick={() => api.deleteChannel(c.id).then(loadChannels)}>Delete</button>
+                </td>
+              </tr>
+            ))}
+            {channels.length === 0 && <tr><td colSpan={5} className="muted">No channels yet. Create one below.</td></tr>}
+          </tbody>
+        </table>
+        </div>
+      </div>
+
+      <div className="card">
         <h2>Describe a Channel</h2>
         <p style={{ color: "var(--muted)", fontSize: "0.85rem" }}>
           Try "90s action movies" or "family-friendly cartoons" — this fills the rule form below
@@ -164,7 +189,7 @@ export default function ChannelsPage() {
                 onChange={(e) => setForm({ ...form, bumper_every_n: e.target.value })}
               />
             </label>
-            <label style={{ flexDirection: "row", alignItems: "center", gap: "0.4rem" }}>
+            <label className="check">
               <input type="checkbox" checked={form.pad_to_slot} onChange={(e) => setForm({ ...form, pad_to_slot: e.target.checked })} />
               Pad to exact time-slot boundary
             </label>
@@ -250,28 +275,6 @@ export default function ChannelsPage() {
             {form.mode === "manual" ? `Create Channel (${selectedItems.size} items)` : "Create Rule-Based Channel"}
           </button>
         </form>
-      </div>
-
-      <div className="card">
-        <h2>Channels</h2>
-        <table>
-          <thead><tr><th>#</th><th>Name</th><th>Mode</th><th>Sort</th><th /></tr></thead>
-          <tbody>
-            {channels.map((c) => (
-              <tr key={c.id}>
-                <td>{c.number}</td>
-                <td><Link to={`/channels/${c.id}`}>{c.name}</Link></td>
-                <td>{c.mode}</td>
-                <td>{c.sort_mode}</td>
-                <td className="row">
-                  <Link to={`/watch/${c.number}`}><button className="secondary">Watch</button></Link>
-                  <a href={`/stream/${c.id}`} target="_blank" rel="noreferrer"><button className="secondary">Raw Stream</button></a>
-                  <button className="danger" onClick={() => api.deleteChannel(c.id).then(loadChannels)}>Delete</button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
       </div>
     </div>
   );

@@ -97,7 +97,7 @@ function CastButtons({ channelId }: { channelId: string }) {
 
   return (
     <>
-      {castReady && <button className="secondary" onClick={castToChromecast}>📺 Cast</button>}
+      {castReady && <button className="secondary" onClick={castToChromecast}>Cast</button>}
       {airPlaySupported && (
         <button
           className="secondary"
@@ -191,7 +191,7 @@ export default function WatchPage() {
         <div className="grid">
           {gate.profiles!.map((p) => (
             <button key={p.id} className="secondary" onClick={() => gate.selectProfile(p)}>
-              {p.name} {p.hasPin ? "🔒" : ""}
+              {p.name}{p.hasPin ? " (PIN)" : ""}
             </button>
           ))}
         </div>
@@ -206,7 +206,7 @@ export default function WatchPage() {
               onChange={(e) => gate.setPinInput(e.target.value)}
             />
             <button type="submit">Unlock</button>
-            {gate.pinError && <span style={{ color: "#e06c6c" }}>{gate.pinError}</span>}
+            {gate.pinError && <span className="bad">{gate.pinError}</span>}
           </form>
         )}
       </div>
@@ -219,7 +219,7 @@ export default function WatchPage() {
   return (
     <div className="card">
       <div className="row" style={{ justifyContent: "space-between" }}>
-        <h2>{channel.number} — {channel.name}</h2>
+        <h2><span className="ok">{channel.number}</span> {channel.name}</h2>
         <div className="row">
           <button className="secondary" onClick={() => goToOffset(-1)}>◀ Prev</button>
           <button className="secondary" onClick={() => goToOffset(1)}>Next ▶</button>
@@ -231,8 +231,8 @@ export default function WatchPage() {
         Now playing: {nowTitle || "—"} <span style={{ fontSize: "0.8rem" }}>(↑/↓ to change channel)</span>
         {gate.active && <span style={{ fontSize: "0.8rem" }}> · watching as {gate.active.name}</span>}
       </p>
-      {error && <p style={{ color: "#e06c6c" }}>{error}</p>}
-      <video ref={videoRef} controls autoPlay muted style={{ width: "100%", maxHeight: "70vh", background: "#000", borderRadius: 8 }} />
+      {error && <p className="bad">{error}</p>}
+      <video ref={videoRef} controls autoPlay muted className="player" />
     </div>
   );
 }
