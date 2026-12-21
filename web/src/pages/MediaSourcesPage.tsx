@@ -51,7 +51,7 @@ function ArchiveImportPanel({ onImported }: { onImported: () => void }) {
       {results.length > 0 && (
         <div style={{ maxHeight: 240, overflowY: "auto" }}>
           {results.map((r) => (
-            <label key={r.identifier} className="row" style={{ flexDirection: "row", alignItems: "center" }}>
+            <label key={r.identifier} className="check">
               <input type="checkbox" checked={selected.has(r.identifier)} onChange={() => toggle(r.identifier)} />
               {r.title}
             </label>
@@ -175,6 +175,7 @@ export default function MediaSourcesPage() {
           Tip: a small folder of station IDs / bumpers works well as its own "Bumpers" local-folder source —
           scan it, mark each clip as a bumper below, then pick that source on a channel's bumper setting.
         </p>
+        <div className="table-wrap">
         <table>
           <thead>
             <tr><th>Name</th><th>Type</th><th>Location</th><th>Auto-rescan</th><th>Last scanned</th><th /></tr>
@@ -195,7 +196,7 @@ export default function MediaSourcesPage() {
                     />
                   </td>
                   <td>{s.last_scanned_at ? new Date(s.last_scanned_at).toLocaleString() : "never"}</td>
-                  <td className="row">
+                  <td className="actions">
                     <button onClick={() => scan(s.id)}>Scan</button>
                     <button className="secondary" onClick={() => toggleExpand(s.id)}>
                       {expanded === s.id ? "Hide items" : "View items"}
@@ -241,6 +242,7 @@ export default function MediaSourcesPage() {
             ))}
           </tbody>
         </table>
+        </div>
       </div>
 
       <ArchiveImportPanel onImported={load} />

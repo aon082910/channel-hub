@@ -50,6 +50,7 @@ export default function RecordingsPage() {
 
       <div className="card">
         <h2>Recordings</h2>
+        <div className="table-wrap">
         <table>
           <thead><tr><th>Title</th><th>Started</th><th>Duration</th><th>Status</th><th /></tr></thead>
           <tbody>
@@ -58,10 +59,10 @@ export default function RecordingsPage() {
                 <td>{r.title}</td>
                 <td>{new Date(r.started_at).toLocaleString()}</td>
                 <td>{Math.round(r.duration_ms / 60000)} min</td>
-                <td>{r.status}</td>
-                <td className="row">
+                <td className={r.status === "failed" ? "bad" : r.status === "recording" ? "ok" : ""}>{r.status}</td>
+                <td className="actions">
                   {r.status === "complete" && (
-                    <a href={api.recordingFileUrl(r.id)}><button className="secondary">Download</button></a>
+                    <a className="button secondary" href={api.recordingFileUrl(r.id)}>Download</a>
                   )}
                   <button className="danger" onClick={() => api.deleteRecording(r.id).then(load)}>Delete</button>
                 </td>
@@ -70,6 +71,7 @@ export default function RecordingsPage() {
             {recordings.length === 0 && <tr><td colSpan={5} style={{ color: "var(--muted)" }}>No recordings yet.</td></tr>}
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   );

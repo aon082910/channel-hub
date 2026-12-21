@@ -1,4 +1,4 @@
-import { NavLink, Route, Routes } from "react-router-dom";
+import { Link, NavLink, Route, Routes } from "react-router-dom";
 import MediaSourcesPage from "./pages/MediaSourcesPage.js";
 import ChannelsPage from "./pages/ChannelsPage.js";
 import ChannelDetailPage from "./pages/ChannelDetailPage.js";
@@ -14,19 +14,26 @@ export default function App() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <h1>Channel-Hub</h1>
-        <nav>
-          <NavLink to="/" end>Channels</NavLink>
-          <NavLink to="/sources">Media Sources</NavLink>
-          <NavLink to="/tv-guide">TV Guide</NavLink>
-          <NavLink to="/watch/1">Watch</NavLink>
-          <NavLink to="/recordings">Recordings</NavLink>
-          <NavLink to="/profiles">Profiles</NavLink>
-          <NavLink to="/health">Health</NavLink>
-          <NavLink to="/guide">Links</NavLink>
-          <NavLink to="/settings">Settings</NavLink>
-        </nav>
+        <Link className="brand" to="/">Channel-Hub</Link>
+        <div className="links">
+          <a href="/playlist.m3u">M3U</a>
+          <a href="/epg.xml">XMLTV</a>
+        </div>
       </header>
+      <nav className="sidebar" aria-label="Main">
+        <div className="group">Channels</div>
+        <NavLink to="/" end>Channels</NavLink>
+        <NavLink to="/tv-guide">TV Guide</NavLink>
+        <NavLink to="/watch/1">Watch</NavLink>
+        <NavLink to="/recordings">Recordings</NavLink>
+        <div className="group">Media</div>
+        <NavLink to="/sources">Media Sources</NavLink>
+        <div className="group">System</div>
+        <NavLink to="/profiles">Profiles</NavLink>
+        <NavLink to="/health">Health</NavLink>
+        <NavLink to="/guide">Links</NavLink>
+        <NavLink to="/settings">Settings</NavLink>
+      </nav>
       <main>
         <Routes>
           <Route path="/" element={<ChannelsPage />} />

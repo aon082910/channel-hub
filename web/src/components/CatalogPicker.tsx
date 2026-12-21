@@ -31,7 +31,7 @@ export default function CatalogPicker({ selected, onToggle }: Props) {
       />
       <div className="card" style={{ maxHeight: 280, overflowY: "auto" }}>
         {items.map((item) => (
-          <label key={item.id} className="row" style={{ flexDirection: "row", alignItems: "center" }}>
+          <label key={item.id} className="check">
             <input type="checkbox" checked={selected.has(item.id)} onChange={() => onToggle(item.id)} />
             {item.series_title ? `${item.series_title} — S${item.season_number ?? "?"}E${item.episode_number ?? "?"} — ${item.title}` : item.title}
             <span style={{ color: "var(--muted)" }}>

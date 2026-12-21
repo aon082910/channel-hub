@@ -31,12 +31,13 @@ export default function HealthPage() {
         <h2>Server</h2>
         <p>Uptime: {formatUptime(report.uptimeSeconds)}</p>
         <p>
-          FFmpeg: {report.ffmpegAvailable ? <span style={{ color: "#7fd88f" }}>available</span> : <span style={{ color: "#e06c6c" }}>NOT FOUND — streaming will fail</span>}
+          FFmpeg: {report.ffmpegAvailable ? <span className="ok">available</span> : <span className="bad">NOT FOUND — streaming will fail</span>}
         </p>
       </div>
 
       <div className="card">
         <h2>Sources</h2>
+        <div className="table-wrap">
         <table>
           <thead><tr><th>Name</th><th>Type</th><th>Auto-rescan</th><th>Last scanned</th></tr></thead>
           <tbody>
@@ -50,10 +51,12 @@ export default function HealthPage() {
             ))}
           </tbody>
         </table>
+        </div>
       </div>
 
       <div className="card">
         <h2>Channels</h2>
+        <div className="table-wrap">
         <table>
           <thead><tr><th>#</th><th>Name</th><th>Active viewers</th><th>HLS publisher</th></tr></thead>
           <tbody>
@@ -62,11 +65,12 @@ export default function HealthPage() {
                 <td>{c.number}</td>
                 <td>{c.name}</td>
                 <td>{c.activeViewers}</td>
-                <td>{c.hlsPublisherActive ? <span style={{ color: "#7fd88f" }}>running</span> : "idle"}</td>
+                <td>{c.hlsPublisherActive ? <span className="ok">running</span> : "idle"}</td>
               </tr>
             ))}
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   );

@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { api, GuideGrid } from "../api/client.js";
 
-const PX_PER_MIN = 3;
+const PX_PER_MIN = 4;
+
+const clock = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 
 export default function GuideGridPage() {
   const [data, setData] = useState<GuideGrid | null>(null);
@@ -16,10 +18,13 @@ export default function GuideGridPage() {
   if (!data) return <div className="card">Loading guide...</div>;
 
   const windowMin = data.windowMs / 60000;
+  const HALF_HOUR = 30 * 60000;
+  const ticks: number[] = [];
+  for (let t = Math.ceil(data.now / HALF_HOUR) * HALF_HOUR; t < data.now + data.windowMs; t += HALF_HOUR) ticks.push(t);
 
   return (
     <div className="card">
-      <div className="row" style={{ justifyContent: "space-between" }}>
+      <div className="row" style={{ justifyContent: "space-between", marginBottom: "0.75rem" }}>
         <h2>TV Guide</h2>
         <label>
           Window
@@ -32,39 +37,39 @@ export default function GuideGridPage() {
         </label>
       </div>
 
-      <div style={{ overflowX: "auto" }}>
+      <div className="guide">
         <div style={{ minWidth: windowMin * PX_PER_MIN + 160 }}>
+          <div className="line">
+            <div className="name" />
+            <div className="slots times">
+              {ticks.map((t) => (
+                <span key={t} style={{ left: ((t - data.now) / 60000) * PX_PER_MIN }}>
+                  {clock(t)}
+                </span>
+              ))}
+            </div>
+          </div>
           {data.grid.map(({ channel, items }) => (
-            <div key={channel.id} className="row" style={{ alignItems: "stretch", borderBottom: "1px solid var(--border)", padding: "0.5rem 0" }}>
-              <div style={{ width: 150, flexShrink: 0 }}>
-                <strong>{channel.number}</strong> {channel.name}
+            <div key={channel.id} className="line">
+              <div className="name">
+                <strong>{channel.number}</strong>
+                {channel.name}
               </div>
-              <div style={{ position: "relative", height: 44, flex: 1 }}>
+              <div className="slots">
                 {items.map((item, i) => {
-                  const startOffsetMin = (item.startMs - data.now) / 60000;
-                  const durationMin = (item.endMs - item.startMs) / 60000;
-                  const isBumper = item.itemType === "bumper";
+                  const startMin = (item.startMs - data.now) / 60000;
+                  const left = Math.max(0, startMin) * PX_PER_MIN;
+                  const endPx = ((item.endMs - data.now) / 60000) * PX_PER_MIN;
+                  const kind = item.itemType === "bumper" ? " bumper" : startMin <= 0 ? " now" : "";
                   return (
                     <div
                       key={i}
-                      title={item.title}
-                      style={{
-                        position: "absolute",
-                        left: Math.max(0, startOffsetMin) * PX_PER_MIN,
-                        width: Math.max(durationMin * PX_PER_MIN - 2, 20),
-                        height: "100%",
-                        background: isBumper ? "#3a2e26" : "#22283a",
-                        border: "1px solid var(--border)",
-                        borderRadius: 4,
-                        padding: "0.25rem 0.4rem",
-                        fontSize: "0.75rem",
-                        overflow: "hidden",
-                        whiteSpace: "nowrap",
-                        textOverflow: "ellipsis",
-                        color: isBumper ? "#e0b98f" : "var(--text)",
-                      }}
+                      title={`${item.title} (${clock(item.startMs)} to ${clock(item.endMs)})`}
+                      className={`item${kind}`}
+                      style={{ left, width: Math.max(endPx - left - 2, 6) }}
                     >
                       {item.title}
+                      <small>{clock(item.startMs)}</small>
                     </div>
                   );
                 })}
