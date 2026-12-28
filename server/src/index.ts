@@ -18,6 +18,7 @@ import { startSsdpResponder } from "./lib/ssdp.js";
 import { dashboardAuth, authEnabled } from "./lib/auth.js";
 import { initScanSchedules } from "./lib/scanScheduler.js";
 import { scrubStoredTokens } from "./lib/streamUrl.js";
+import { stopOnSignal } from "./lib/shutdown.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -53,10 +54,11 @@ app.get("*", (_req, res) => {
 });
 
 const port = Number(process.env.PORT ?? 8085);
-app.listen(port, () => {
+const server = app.listen(port, () => {
   console.log(`Channel-Hub listening on port ${port}`);
   if (authEnabled) console.log("Dashboard/API protected with Basic Auth (ADMIN_USER set).");
 });
+stopOnSignal(server);
 
 if (process.env.DISABLE_SSDP !== "true") {
   startSsdpResponder(port);

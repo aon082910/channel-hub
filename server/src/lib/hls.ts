@@ -129,6 +129,10 @@ export async function buildHls(channel: Channel): Promise<string> {
   throw new Error("Timed out starting HLS output for this channel");
 }
 
+export function stopAllHls(): void {
+  for (const channelId of [...publishers.keys()]) stopPublisher(channelId);
+}
+
 export function activeHlsChannelIds(): string[] {
   return [...publishers.keys()];
 }
