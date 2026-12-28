@@ -28,6 +28,11 @@ home -- point it at your media, add channels, and go.
   <ExtraSearchTerms>live tv channel epg xmltv m3u hdhomerun plex jellyfin emby dvr broadcast bumper commercial</ExtraSearchTerms>
   <Requires/>
   <Changes>
+### 1.2.1 (2026-12-28)
+Fix: the container now stops at once. Before, it ignored the stop request until
+Docker killed it. A running recording is ended properly, so its file stays
+usable. Fix: a finished recording was shown as failed. Also: the web UI uses its
+own main colors.
 ### 1.2.0 (2026-12-21)
 New look for every page: black top bar, grouped side menu, green on dark gray.
 The Channels page starts with the channel list. The TV guide has time marks,

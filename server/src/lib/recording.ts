@@ -11,6 +11,7 @@ const RECORDINGS_DIR = path.join(dataDir, "recordings");
 fs.mkdirSync(RECORDINGS_DIR, { recursive: true });
 
 const activeProcs = new Map<string, ChildProcess>();
+const endedByUs = new Set<string>();
 
 export function startRecording(channel: Channel, durationMinutes: number): Recording {
   const id = uuid();
@@ -54,7 +55,7 @@ export function startRecording(channel: Channel, durationMinutes: number): Recor
     clearTimeout(timer);
     activeProcs.delete(id);
     db.prepare("UPDATE recordings SET status = ?, completed_at = ? WHERE id = ?").run(
-      code === 0 || code === null ? "complete" : "failed", // SIGINT close reports code null, not 0
+      code === 0 || (endedByUs.delete(id) && (code === null || code === 255)) ? "complete" : "failed", // ffmpeg ends with 255 after SIGINT
       Date.now(),
       id
     );
@@ -64,8 +65,17 @@ export function startRecording(channel: Channel, durationMinutes: number): Recor
 }
 
 export function stopRecording(id: string): void {
-  activeProcs.get(id)?.kill("SIGINT"); // SIGINT lets ffmpeg finalize the container instead of leaving a corrupt file
+  if (activeProcs.get(id)?.kill("SIGINT")) endedByUs.add(id); // SIGINT lets ffmpeg finalize the container instead of leaving a corrupt file
   activeProcs.delete(id);
+}
+
+/** Ends every running recording and waits until ffmpeg has finished the files and their end is saved. */
+export async function stopAllRecordings(timeoutMs: number): Promise<void> {
+  const procs = [...activeProcs.values()];
+  const closed = procs.map((proc) => new Promise<void>((resolve) => proc.once("close", () => resolve())));
+  for (const id of [...activeProcs.keys()]) stopRecording(id);
+  await Promise.race([Promise.all(closed), new Promise((resolve) => setTimeout(resolve, timeoutMs))]);
+  for (const proc of procs) if (proc.exitCode === null && proc.signalCode === null) proc.kill("SIGKILL");
 }
 
 export function deleteRecording(id: string): void {
