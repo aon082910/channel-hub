@@ -28,6 +28,9 @@ home -- point it at your media, add channels, and go.
   <ExtraSearchTerms>live tv channel epg xmltv m3u hdhomerun plex jellyfin emby dvr broadcast bumper commercial</ExtraSearchTerms>
   <Requires/>
   <Changes>
+### 1.2.2 (2026-12-29)
+Security update of the packages the server uses. Nothing else changes.
+
 ### 1.2.1 (2026-12-28)
 Fix: the container now stops at once. Before, it ignored the stop request until
 Docker killed it. A running recording is ended properly, so its file stays
