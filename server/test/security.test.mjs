@@ -76,6 +76,31 @@ test("basic auth accepts a password with colons and refuses a wrong one", async 
   assert.equal((await api("GET", "/api/health", { headers: {} })).status, 401);
 });
 
+test("other websites cannot read the dashboard API, but players can still read streams", async () => {
+  const evil = { origin: "https://evil.example" };
+  const allow = async (url, init = {}) => (await fetch(BASE + url, { ...init, headers: { ...auth, ...evil, ...init.headers } })).headers.get("access-control-allow-origin");
+  for (const url of ["/api/config/export?includeSecrets=true", "/api/config/stream-token", "/api/profiles", "/api/media-sources", "/"]) {
+    assert.equal(await allow(url), null, url);
+  }
+  const preflight = { method: "OPTIONS", headers: { "access-control-request-method": "POST", "access-control-request-headers": "content-type" } };
+  assert.equal(await allow("/api/config/import", preflight), null);
+  for (const url of ["/epg.xml", "/playlist.m3u", "/lineup.json", "/stream/none", "/hls/none/playlist.m3u8"]) assert.equal(await allow(url), "*", url);
+});
+
+test("10 wrong PINs lock that profile for the caller, also for the right PIN", async () => {
+  const make = async (name) => (await api("POST", "/api/profiles", { body: { name, pin: "4821" } })).json.id;
+  const id = await make("Parent");
+  const other = await make("Other");
+  const pin = (who, value) => api("POST", `/api/profiles/${who}/verify-pin`, { body: { pin: value } });
+  for (let i = 0; i < 9; i++) assert.deepEqual((await pin(id, String(i))).json, { ok: false });
+  assert.deepEqual((await pin(id, "4821")).json, { ok: true }, "a right PIN clears the count");
+  for (let i = 0; i < 10; i++) assert.equal((await pin(id, String(i))).status, 200);
+  const locked = await pin(id, "4821");
+  assert.equal(locked.status, 429);
+  assert.equal(locked.json.ok, false);
+  assert.deepEqual((await pin(other, "4821")).json, { ok: true }, "another profile still opens");
+});
+
 test("import rejects unknown tables columns and bad shapes without changing anything", async () => {
   const before = (await api("GET", "/api/config/export?includeSecrets=true")).json.tables.media_items.length;
   const evil = await api("POST", "/api/config/import", { body: { tables: { media_items: [{ "id) VALUES ('x'); DROP TABLE channels; --": 1 }] } } });
@@ -108,4 +133,16 @@ test("importing an export from 1.0.0 does not put the token back into stream_url
   assert.equal(r.status, 200, r.text);
   const after = (await api("GET", "/api/config/export?includeSecrets=true")).json.tables.media_items;
   for (const it of after) assert.doesNotMatch(it.stream_url, /secret-plex-token|X-Plex-Token/);
+});
+
+// Last: it locks this address out of the dashboard for 15 minutes.
+test("10 different wrong passwords block the dashboard login; repeating one does not", async () => {
+  const basic = (user, pass) => ({ headers: { authorization: "Basic " + Buffer.from(`${user}:${pass}`).toString("base64") } });
+  // An open page keeps sending the same old password after it was changed.
+  for (let i = 0; i < 30; i++) assert.equal((await api("GET", "/api/health", basic("admin", "old-password"))).status, 401);
+  assert.equal((await api("GET", "/api/health")).status, 200);
+  // The tests above already used up a try or two, so the block comes a little before the tenth guess.
+  for (let i = 0; i < 10; i++) assert.notEqual((await api("GET", "/api/health", basic("admin", `guess-${i}`))).status, 200);
+  assert.equal((await api("GET", "/api/health")).status, 429, "blocked, also with the right password");
+  assert.equal((await fetch(BASE + "/epg.xml")).status, 200, "players are not affected");
 });

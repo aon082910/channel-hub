@@ -1,10 +1,12 @@
 import { Router } from "express";
 import { v4 as uuid } from "uuid";
 import { db } from "../db.js";
+import { Limiter } from "../lib/limiter.js";
 import { hashPin, verifyPin } from "../lib/pin.js";
 import type { Profile } from "../types.js";
 
 export const profilesRouter = Router();
+const pinTries = new Limiter();
 
 function redact(profile: Record<string, unknown>) {
   const { pin_hash, ...rest } = profile;
@@ -43,6 +45,10 @@ profilesRouter.post("/:id/verify-pin", (req, res) => {
   const profile = db.prepare("SELECT * FROM profiles WHERE id = ?").get(req.params.id) as unknown as Profile | undefined;
   if (!profile) return res.status(404).json({ ok: false });
   if (!profile.pin_hash) return res.json({ ok: true });
+  const key = `${req.ip}|${profile.id}`;
+  if (pinTries.blocked(key)) return res.status(429).json({ ok: false, error: "Too many wrong PINs. Try again in 15 minutes." });
   const ok = verifyPin(String(req.body?.pin ?? ""), profile.pin_hash);
+  if (ok) pinTries.success(key);
+  else pinTries.fail(key);
   res.json({ ok });
 });

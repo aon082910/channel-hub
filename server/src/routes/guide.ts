@@ -1,4 +1,5 @@
 import { Router } from "express";
+import cors from "cors";
 import fs from "node:fs";
 import path from "node:path";
 import { db } from "../db.js";
@@ -11,6 +12,11 @@ import { discoverPayload, deviceXml, baseUrl } from "../lib/hdhr.js";
 import { streamAuth, withStreamToken, STREAM_TOKEN } from "../lib/auth.js";
 
 export const guideRouter = Router();
+
+// Web players and Chromecast read these from another origin. The playlist and lineup carry the stream token, so
+// with a token set they stay closed to other websites.
+guideRouter.use(["/epg.xml", "/stream", "/hls"], cors());
+if (!STREAM_TOKEN) guideRouter.use(["/playlist.m3u", "/lineup.json"], cors());
 
 function publicBaseUrl(req: import("express").Request): string {
   return baseUrl(req);

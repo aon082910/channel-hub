@@ -149,6 +149,11 @@ test("guide routes list the channel and carry the stream token", async () => {
   assert.match(m3u.text, /^#EXTM3U/);
   assert.match(m3u.text, /Series/);
   assert.match(m3u.text, new RegExp(`token=${STREAM_TOKEN}`));
+  // They carry the token, so other websites cannot read them (CORS).
+  for (const url of ["/playlist.m3u", "/lineup.json"]) {
+    const r = await fetch(BASE + url, { headers: { origin: "https://evil.example" } });
+    assert.equal(r.headers.get("access-control-allow-origin"), null, url);
+  }
 
   const epg = await api("GET", "/epg.xml", { headers: {} });
   assert.match(epg.text, /<tv[\s>]/);

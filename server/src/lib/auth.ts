@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { Limiter } from "./limiter.js";
 import type { NextFunction, Request, Response } from "express";
 
 /** Constant-time string compare, so a wrong password cannot be found out by timing. */
@@ -11,6 +12,10 @@ function safeEqual(a: string, b: string): boolean {
 const ADMIN_USER = process.env.ADMIN_USER;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 export const STREAM_TOKEN = process.env.STREAM_TOKEN ?? null;
+
+const logins = new Limiter();
+/** The last wrong login per caller. An open page repeats an old password with every request; that is one try. */
+const lastWrong = new Map<string, string>();
 
 /**
  * Protects the dashboard/API when ADMIN_USER + ADMIN_PASSWORD are set. Left as a no-op
@@ -26,7 +31,18 @@ export function dashboardAuth(req: Request, res: Response, next: NextFunction): 
     const i = decoded.indexOf(":");
     const user = i < 0 ? decoded : decoded.slice(0, i);
     const pass = i < 0 ? "" : decoded.slice(i + 1);
+    const caller = req.ip ?? "";
+    if (logins.blocked(caller)) {
+      res.setHeader("Retry-After", "900");
+      return void res.status(429).end("Too many wrong logins. Try again in 15 minutes.");
+    }
     if (safeEqual(user, ADMIN_USER) && safeEqual(pass, ADMIN_PASSWORD)) return next();
+    const wrong = crypto.createHash("sha256").update(decoded).digest("hex");
+    if (lastWrong.get(caller) !== wrong) {
+      logins.fail(caller);
+      if (lastWrong.size > 10000) lastWrong.clear();
+      lastWrong.set(caller, wrong);
+    }
   }
 
   res.setHeader("WWW-Authenticate", 'Basic realm="Channel-Hub"');

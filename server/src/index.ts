@@ -1,5 +1,4 @@
 import express from "express";
-import cors from "cors";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import "./db.js";
@@ -23,12 +22,12 @@ import { stopOnSignal } from "./lib/shutdown.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 
-app.use(cors());
 app.use(express.json({ limit: "25mb" }));
 
 // IPTV/HDHomeRun-facing routes are handled here, before dashboardAuth, so players and Plex
 // never hit a Basic Auth prompt they can't answer. Per-endpoint STREAM_TOKEN checks (see
 // lib/auth.ts) are applied inside guideRouter itself for the actual media endpoints.
+// Only they allow other websites (CORS, in guide.ts): the dashboard API hands out tokens.
 app.use("/", guideRouter);
 
 // Everything below is the operator-facing dashboard + API, gated by ADMIN_USER/ADMIN_PASSWORD
