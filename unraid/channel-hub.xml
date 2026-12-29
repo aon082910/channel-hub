@@ -28,6 +28,9 @@ home -- point it at your media, add channels, and go.
   <ExtraSearchTerms>live tv channel epg xmltv m3u hdhomerun plex jellyfin emby dvr broadcast bumper commercial</ExtraSearchTerms>
   <Requires/>
   <Changes>
+### 1.2.3 (2026-12-29)
+Security update. Other websites can no longer read the dashboard's data, among it the stream token. With STREAM_TOKEN set, web players on other sites cannot load /playlist.m3u or /lineup.json; Plex, Jellyfin and other players are not affected. Ten wrong dashboard passwords or profile PINs in 15 minutes block that address.
+
 ### 1.2.2 (2026-12-29)
 Security update of the packages the server uses. Nothing else changes.
 
@@ -59,7 +62,7 @@ HDHomeRun emulation, dayparting, bumper and mid-show commercial breaks, animated
 "Returning Soon" filler, DVR recording, in-browser casting, viewer profiles, and an
 archive.org public-domain commercials importer.
   </Changes>
-  <Date>2026-12-19</Date>
+  <Date>2026-12-29</Date>
   <License>MIT</License>
   <MinVer>6.9</MinVer>
 
