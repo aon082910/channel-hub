@@ -35,8 +35,10 @@ function useProfileGate() {
   const submitPin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!pinTarget) return;
-    const res = await api.verifyPin(pinTarget.id, pinInput);
-    if (res.ok) {
+    const res = await api.verifyPin(pinTarget.id, pinInput).catch(() => null);
+    if (!res) {
+      setPinError("Could not check the PIN. After 10 wrong PINs, wait 15 minutes.");
+    } else if (res.ok) {
       localStorage.setItem(ACTIVE_PROFILE_KEY, pinTarget.id);
       setActiveId(pinTarget.id);
       setPinTarget(null);
