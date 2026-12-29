@@ -7,10 +7,10 @@
   <MyIP/>
   <Shell>sh</Shell>
   <Privileged>false</Privileged>
-  <Support>https://github.com/aon082910/channel-hub/issues</Support>
-  <Project>https://github.com/aon082910/channel-hub</Project>
+  <Support>https://github.com/AllorNothingHQ/channel-hub/issues</Support>
+  <Project>https://github.com/AllorNothingHQ/channel-hub</Project>
   <TemplateURL>https://raw.githubusercontent.com/aon082910/AoN-Unraid-Apps/main/Channel-Hub/channel-hub.xml</TemplateURL>
-  <ReadMe>https://raw.githubusercontent.com/aon082910/channel-hub/master/README.md</ReadMe>
+  <ReadMe>https://raw.githubusercontent.com/AllorNothingHQ/channel-hub/master/README.md</ReadMe>
   <Icon>https://raw.githubusercontent.com/aon082910/AoN-Unraid-Apps/main/Channel-Hub/icon.png</Icon>
   <WebUI>http://[IP]:[PORT:8085]/</WebUI>
   <Overview>

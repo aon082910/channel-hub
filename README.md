@@ -8,12 +8,12 @@ What stands out:
 - **Works with your tuner apps.** It pretends to be an HDHomeRun, so Plex Live TV and similar apps can find it. It also gives you M3U and XMLTV links.
 - **Schedule like a station.** Put specific shows in specific time slots, and drop in bumpers and commercial breaks.
 
-Image: [allornothing/channel-hub](https://hub.docker.com/r/allornothing/channel-hub) · Source: [aon082910/channel-hub](https://github.com/aon082910/channel-hub)
+Image: [allornothing/channel-hub](https://hub.docker.com/r/allornothing/channel-hub) · Source: [AllorNothingHQ/channel-hub](https://github.com/AllorNothingHQ/channel-hub)
 
 ## Install
 
 **Unraid:** Docker tab → Add Container, then paste this into the Template field:
-`https://raw.githubusercontent.com/aon082910/channel-hub/master/unraid/channel-hub.xml`
+`https://raw.githubusercontent.com/AllorNothingHQ/channel-hub/master/unraid/channel-hub.xml`
 
 **Docker Compose:** mount your media in `docker-compose.yml` and run `docker compose up -d --build`.
 
@@ -34,4 +34,4 @@ Open **Media Sources**, add your Plex, Jellyfin or Emby server (or a folder), an
 
 ## Help
 
-[Open an issue](https://github.com/aon082910/channel-hub/issues).
+[Open an issue](https://github.com/AllorNothingHQ/channel-hub/issues).
