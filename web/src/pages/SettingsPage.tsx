@@ -69,7 +69,8 @@ export default function SettingsPage() {
             <strong>Stream links:</strong> set <code>STREAM_TOKEN</code> to require a shared secret
             on <code>/stream</code>, <code>/hls</code>, and lineup URLs. Generated M3U/HDHomeRun
             lineup links embed it automatically, so configured players keep working without any
-            extra setup on their end.
+            extra setup on their end. Players outside your home network always need it: give them{" "}
+            <code>/playlist.m3u?token=...</code>.
           </li>
           <li>
             <strong>Stored credentials:</strong> Plex/Jellyfin/Emby tokens are encrypted at rest

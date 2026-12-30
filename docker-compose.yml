@@ -16,6 +16,7 @@ services:
       # - ADMIN_USER=admin        # set with ADMIN_PASSWORD to require dashboard/API login
       # - ADMIN_PASSWORD=changeme
       # - STREAM_TOKEN=changeme   # required as ?token=... on /stream and /hls; auto-embedded in generated M3U/lineup URLs
+      # - HOME_NETWORKS=        # more networks that count as home, e.g. 2001:db8:1::/48; private addresses always do
       # - ENCRYPTION_KEY=         # 32 bytes base64; omit to auto-generate and persist under /config/secret.key
     volumes:
       - ./config:/config
