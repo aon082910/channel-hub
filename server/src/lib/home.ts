@@ -22,7 +22,7 @@ for (const entry of (process.env.HOME_NETWORKS ?? "").split(",").map((e) => e.tr
 function isHomeAddress(value: string): boolean {
   let address = value.trim().replace(/^::ffff:(?=\d+\.)/i, "");
   // "192.168.1.7:51000" and "[fd00::5]:51000", as some proxies write it.
-  address = address.replace(/^(\d+\.\d+\.\d+\.\d+):\d+$/, "$1").replace(/^\[([^\]]*)\](?::\d+)?$/, "$1").replace(/%.*$/, "");
+  address = address.replace(/^(\d+\.\d+\.\d+\.\d+):\d+$/, "$1").replace(/^\[([^\]]*)\](?::\d+)?$/, "$1").split("%")[0];
   const family = net.isIP(address);
   return family !== 0 && home.check(address, family === 4 ? "ipv4" : "ipv6");
 }
