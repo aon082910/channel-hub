@@ -28,6 +28,9 @@ home -- point it at your media, add channels, and go.
   <ExtraSearchTerms>live tv channel epg xmltv m3u hdhomerun plex jellyfin emby dvr broadcast bumper commercial</ExtraSearchTerms>
   <Requires/>
   <Changes>
+### 1.3.1 (2026-12-30)
+Security update of the packages the web page and the server use. Nothing else changes.
+
 ### 1.3.0 (2026-12-29)
 Security update. Players outside your home network now need the stream token (or the dashboard login); before, anyone who could reach the server could watch, and the playlist and lineup gave the token away. Players that use the server's home address need no change. If players at home use a public web address (Public URL), or a public IPv6 address, set the stream token and load the playlist or tuner again, or list the network in the new setting HOME_NETWORKS. Behind a proxy or tunnel, it must pass on the visitor's address (X-Forwarded-For).
 
