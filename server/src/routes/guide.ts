@@ -9,7 +9,7 @@ import { generateM3u } from "../lib/m3u.js";
 import { streamChannel } from "../lib/ffmpeg.js";
 import { buildHls, hlsSegmentPath } from "../lib/hls.js";
 import { discoverPayload, deviceXml, baseUrl } from "../lib/hdhr.js";
-import { streamAuth, withStreamToken, STREAM_TOKEN } from "../lib/auth.js";
+import { listAuth, streamAuth, withStreamToken, STREAM_TOKEN } from "../lib/auth.js";
 
 export const guideRouter = Router();
 
@@ -31,7 +31,7 @@ guideRouter.get("/epg.xml", (_req, res) => {
   res.send(generateXmltv(allChannels()));
 });
 
-guideRouter.get("/playlist.m3u", (req, res) => {
+guideRouter.get("/playlist.m3u", listAuth, (req, res) => {
   res.setHeader("Content-Type", "audio/x-mpegurl");
   res.send(generateM3u(allChannels(), publicBaseUrl(req)));
 });
@@ -61,7 +61,7 @@ guideRouter.post("/lineup.post", (_req, res) => {
   res.status(200).end();
 });
 
-guideRouter.get("/lineup.json", (req, res) => {
+guideRouter.get("/lineup.json", listAuth, (req, res) => {
   const base = publicBaseUrl(req);
   const lineup = allChannels().map((ch) => ({
     GuideNumber: String(ch.number),

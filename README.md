@@ -30,7 +30,9 @@ To let Plex auto-discover the channels, set the network type to **Host**. In bri
 
 ## Getting started
 
-Open **Media Sources**, add your Plex, Jellyfin or Emby server (or a folder), and scan it. Then create a channel and watch it in the browser or grab the **Links** page URLs for your player. You can set an admin login and stream token under **Settings**.
+Open **Media Sources**, add your Plex, Jellyfin or Emby server (or a folder), and scan it. Then create a channel and watch it in the browser or grab the **Links** page URLs for your player. You can set an admin login (`ADMIN_USER`, `ADMIN_PASSWORD`) and a stream token (`STREAM_TOKEN`) on the container.
+
+**Watching from outside your home:** players on your home network need nothing. Players elsewhere need the stream token: set `STREAM_TOKEN` and give them `https://<your address>/playlist.m3u?token=<token>`. Without it they are refused. The proxy or tunnel in front must pass on the visitor's address (`X-Forwarded-For`), or every visitor looks like a home device. `HOME_NETWORKS` adds networks that count as home, for example your public IPv6 prefix.
 
 ## Help
 
