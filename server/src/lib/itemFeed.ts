@@ -1,11 +1,22 @@
 import type { Writable } from "node:stream";
 import type { Response } from "express";
-import type { Channel } from "../types.js";
-import { currentPlaybackPosition } from "./scheduler.js";
+import type { Channel, ScheduledItem } from "../types.js";
+import { currentPlaybackPosition, itemAtTime } from "./scheduler.js";
 import { spawnItemStream } from "./ffmpeg.js";
 import { recordViewerDelta } from "./health.js";
 
 const EMPTY_RETRY_MS = 5000;
+const EARLY_MS = 1000; // ending this much before its time is a failure, less is only rounding
+const MAX_FAILURES = 3;
+const RETRY_MS = 1000;
+const FILLER_MS = 60000;
+const FILLER_RETRY_MS = 10000;
+
+/** What to show instead of an item that cannot be played: a minute of "returns in", then the item is tried again. */
+function standIn(channel: Channel, item: ScheduledItem): ScheduledItem {
+  const next = itemAtTime(channel, item.startMs + item.duration_ms);
+  return { ...item, synthetic: { kind: "returning_soon", nextTitle: next?.title ?? item.title } };
+}
 
 export interface ItemFeedOptions {
   /** Called when an item starts. */
@@ -25,6 +36,8 @@ export function startItemFeed(channel: Channel, dest: Writable, options: ItemFee
   let stopped = false;
   let proc: ReturnType<typeof spawnItemStream> | null = null;
   let timer: NodeJS.Timeout | undefined;
+  let airing = ""; // the item on air, and how often it failed
+  let failures = 0;
 
   const playNext = () => {
     if (stopped) return;
@@ -35,7 +48,18 @@ export function startItemFeed(channel: Channel, dest: Writable, options: ItemFee
     }
     options.onItem?.();
 
-    const current = spawnItemStream(position.item, position.offsetMs);
+    const { item, offsetMs, remainingMs } = position;
+    if (airing !== `${item.id}@${item.startMs}`) {
+      airing = `${item.id}@${item.startMs}`;
+      failures = 0;
+    }
+    const replaced = failures >= MAX_FAILURES;
+    const lengthMs = replaced ? Math.min(remainingMs, FILLER_MS) : remainingMs;
+    const dueAt = Date.now() + lengthMs;
+
+    const current = replaced
+      ? spawnItemStream(standIn(channel, item), offsetMs, lengthMs)
+      : spawnItemStream(item, offsetMs, lengthMs);
     proc = current;
     current.stdout.pipe(dest, { end: false });
     current.stderr.resume(); // loglevel=error keeps this quiet; unread output would block ffmpeg
@@ -43,9 +67,19 @@ export function startItemFeed(channel: Channel, dest: Writable, options: ItemFee
     // A failed start gives both "error" and "close": go on only once.
     let ended = false;
     const onEnd = () => {
-      if (ended) return;
+      if (ended || stopped) return;
       ended = true;
-      playNext();
+      const leftMs = Math.max(0, dueAt - Date.now());
+      if (leftMs <= EARLY_MS) {
+        if (replaced) failures = MAX_FAILURES - 1; // one more try for the item itself
+        timer = setTimeout(playNext, leftMs);
+        return;
+      }
+      // Ended too early: a missing file, a dead source, an encoder that does not start. Starting it again at
+      // once would keep a CPU core busy for every viewer until the item is over.
+      failures++;
+      const waitMs = replaced ? FILLER_RETRY_MS : failures < MAX_FAILURES ? failures * RETRY_MS : 0;
+      timer = setTimeout(playNext, Math.min(waitMs, leftMs));
     };
     current.on("close", onEnd);
     current.on("error", onEnd);

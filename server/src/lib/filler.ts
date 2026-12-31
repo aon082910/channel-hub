@@ -15,9 +15,9 @@ function escapeDrawtext(text: string): string {
     .replace(/%/g, "");
 }
 
-export function buildReturningSoonArgs(nextTitle: string, totalSec: number, offsetSec: number): string[] {
+export function buildReturningSoonArgs(nextTitle: string, totalSec: number, offsetSec: number, lengthSec = totalSec - offsetSec): string[] {
   const remainAtStart = Math.max(0.1, totalSec - offsetSec);
-  const clipDuration = remainAtStart.toFixed(2);
+  const clipDuration = Math.max(0.1, lengthSec).toFixed(2); // may end before the countdown does
   const safeTitle = escapeDrawtext(nextTitle || "Your program");
   const remainExpr = `max(0\\,(${remainAtStart.toFixed(2)}-t))`;
   const minutesExpr = `trunc(${remainExpr}/60)`;

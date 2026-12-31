@@ -47,6 +47,30 @@ test("when the HLS muxer dies, the item's ffmpeg is ended too", async () => {
   assert.ok(await until(() => !alive(item)), "the item's ffmpeg still runs");
 });
 
+const isFiller = (args) => args.includes("lavfi");
+
+for (const [what, script] of [["an item that cannot be played", "process.exit(1)"], ["an ffmpeg that is not there", "missing"]]) {
+  test(`${what} is tried again slowly, then replaced`, async () => {
+    const starts = fakeFfmpeg((args) => (isFiller(args) && script !== "missing" ? FOREVER : script));
+    const res = viewer();
+    streamChannel(channelPlaying("gone.mp4"), res);
+    await sleep(5000);
+    res.destroy();
+    assert.equal(starts.filter((s) => !isFiller(s.args)).length, 3, `${starts.length} starts in 5 s`);
+    assert.equal(starts.filter((s) => isFiller(s.args)).length, 1);
+    assert.equal(starts.at(-1).args.at(starts.at(-1).args.indexOf("-t") + 1) <= 60, true, "the item is tried again after a minute");
+    await sleep(500);
+    assert.equal(starts.length, 4, "nothing starts after the viewer has left");
+  });
+}
+
+test("the returning-soon picture plays for a channel whose file is missing", { skip: !hasFfmpeg }, async () => {
+  const res = viewer();
+  streamChannel(channelPlaying(path.join(dataDir, "missing.mp4")), res);
+  assert.ok(await until(() => res.chunks.length > 5, 15000), "no picture");
+  res.destroy();
+});
+
 test("a real channel arrives at the speed it is watched", { skip: !hasFfmpeg }, async () => {
   const res = viewer();
   streamChannel(channelPlaying(makeClip("pace.mp4")), res);
