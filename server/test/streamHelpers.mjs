@@ -14,6 +14,10 @@ process.env.STREAM_TOKEN = "";
 register();
 export const load = (file) => import(`../src/${file}`);
 export const { db } = await load("db.ts");
+process.on("exit", () => { // the clips are too big to leave behind
+  try { db.close(); } catch { /* already closed */ }
+  try { fs.rmSync(dataDir, { recursive: true, force: true }); } catch { /* still in use */ }
+});
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export const hasFfmpeg = spawnSync("ffmpeg", ["-version"]).status === 0 && spawnSync("ffprobe", ["-version"]).status === 0;
 

@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { channelPlaying, dataDir, fakeFfmpeg, hasFfmpeg, load, makeClip, realFfmpeg, sleep, until, viewer } from "./streamHelpers.mjs";
+import { channelPlaying, dataDir, db, fakeFfmpeg, hasFfmpeg, load, makeClip, realFfmpeg, sleep, until, viewer } from "./streamHelpers.mjs";
 
 const { streamChannel } = await load("lib/itemFeed.ts");
 const hls = await load("lib/hls.ts");
@@ -77,6 +77,26 @@ for (const [what, script] of [["an item that cannot be played", "process.exit(1)
     assert.equal(starts.length, 4, "nothing starts after the viewer has left");
   });
 }
+
+test("breaks with a good minute between them do not add up", async () => {
+  const realNow = Date.now;
+  let later = 0;
+  // Started at one moment, ended a minute later: the clock moves on while each ffmpeg starts.
+  const starts = fakeFfmpeg(() => { later += 61000; return "setTimeout(()=>process.exit(1),50)"; });
+  const channel = channelPlaying("breaks.mp4");
+  db.prepare("UPDATE media_items SET duration_ms = 86400000 WHERE stream_url = 'breaks.mp4'").run();
+  const res = viewer();
+  try {
+    Date.now = () => realNow() + later;
+    streamChannel(channel, res);
+    for (let i = 0; i < 80 && starts.length < 4; i++) await sleep(100);
+  } finally {
+    res.destroy();
+    Date.now = realNow;
+  }
+  assert.equal(starts.length >= 4, true);
+  assert.equal(starts.some((s) => isFiller(s.args)), false);
+});
 
 test("the returning-soon picture plays for a channel whose file is missing", { skip: !hasFfmpeg }, async () => {
   const res = viewer();
