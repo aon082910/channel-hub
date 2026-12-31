@@ -9,8 +9,9 @@ COPY web web
 RUN npm run build
 
 FROM node:22-bookworm-slim
+# va-driver-all: the graphics card drivers that HW_ENCODER=vaapi needs; ffmpeg only recommends them.
 RUN apt-get update \
- && apt-get install -y --no-install-recommends ffmpeg gosu \
+ && apt-get install -y --no-install-recommends ffmpeg va-driver-all gosu \
  && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
