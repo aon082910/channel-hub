@@ -25,15 +25,22 @@ export async function scanPlex(source: MediaSource): Promise<PlexScanResult[]> {
   const base = source.base_url.replace(/\/$/, "");
   const headers = { "X-Plex-Token": source.token, Accept: "application/json" };
 
-  const sectionsRes = await fetch(`${base}/library/sections`, { headers });
-  const sections = (await sectionsRes.json()) as PlexMediaContainer<{ key: string; title: string; type: string }>;
+  // An error answer must stop the scan: a section that looks empty would have its items removed.
+  const get = async <T>(url: string): Promise<PlexMediaContainer<T>> => {
+    const res = await fetch(url, { headers });
+    if (!res.ok) throw new Error(`Plex answered ${res.status}`);
+    const body = (await res.json()) as PlexMediaContainer<T>;
+    if (!body?.MediaContainer) throw new Error("Plex sent an answer without a list");
+    return body;
+  };
+
+  const sections = await get<{ key: string; title: string; type: string }>(`${base}/library/sections`);
   const dirs = sections.MediaContainer.Directory ?? [];
 
   const results: PlexScanResult[] = [];
   for (const dir of dirs) {
     if (dir.type !== "movie" && dir.type !== "show") continue;
-    const itemsRes = await fetch(`${base}/library/sections/${dir.key}/all?type=${dir.type === "movie" ? 1 : 4}`, { headers });
-    const items = (await itemsRes.json()) as PlexMediaContainer<any>;
+    const items = await get<any>(`${base}/library/sections/${dir.key}/all?type=${dir.type === "movie" ? 1 : 4}`);
     for (const m of items.MediaContainer.Metadata ?? []) {
       const part = m.Media?.[0]?.Part?.[0];
       if (!part) continue;

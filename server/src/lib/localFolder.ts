@@ -46,8 +46,7 @@ export async function scanLocalFolder(source: MediaSource): Promise<LocalScanRes
   const files = await walk(source.root_path);
   const results: LocalScanResult[] = [];
   for (const file of files) {
-    const durationMs = await probeDurationMs(file);
-    if (!durationMs) continue;
+    const durationMs = await probeDurationMs(file); // 0 when it cannot be read now: the file is there, so it is still reported
     const baseName = path.basename(file, path.extname(file));
     const series = parseSeriesFromFilename(baseName);
     results.push({

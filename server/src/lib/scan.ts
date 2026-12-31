@@ -73,6 +73,13 @@ export async function scanSource(source: MediaSource): Promise<number> {
         episode_number: row.episodeNumber,
       });
     }
+    // What is no longer in the library must leave the schedule. Nothing found at all is more likely a drive that
+    // is not mounted, and removing an item also takes it out of the channels it was put in by hand.
+    if (!items.length) return;
+    const seen = new Set(items.map((row) => row.externalId));
+    const saved = db.prepare("SELECT id, external_id FROM media_items WHERE source_id = ?").all(source.id) as { id: string; external_id: string }[];
+    const remove = db.prepare("DELETE FROM media_items WHERE id = ?");
+    for (const item of saved) if (!seen.has(item.external_id)) remove.run(item.id);
   });
-  return items.length;
+  return items.filter((row) => row.durationMs).length;
 }
