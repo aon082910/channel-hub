@@ -28,6 +28,13 @@ home -- point it at your media, add channels, and go.
   <ExtraSearchTerms>live tv channel epg xmltv m3u hdhomerun plex jellyfin emby dvr broadcast bumper commercial</ExtraSearchTerms>
   <Requires/>
   <Changes>
+### 1.3.2 (2026-12-31)
+- Channels play at normal speed, and a slow viewer no longer fills the memory.
+- An item that cannot be played is tried again slowly, then replaced by a picture for a minute.
+- Every item gets the same picture size (1080p), frame rate and sound format. Smaller sources use more CPU than before.
+- A rescan removes items that left the library. Recordings cut off by a crash are marked as failed.
+- HW_ENCODER=vaapi: pictures are uploaded to the graphics card and the drivers are in the image. Not tested on a real card.
+
 ### 1.3.1 (2026-12-30)
 Security update of the packages the web page and the server use. Nothing else changes.
 
@@ -68,7 +75,7 @@ HDHomeRun emulation, dayparting, bumper and mid-show commercial breaks, animated
 "Returning Soon" filler, DVR recording, in-browser casting, viewer profiles, and an
 archive.org public-domain commercials importer.
   </Changes>
-  <Date>2026-12-29</Date>
+  <Date>2026-12-31</Date>
   <License>MIT</License>
   <MinVer>6.9</MinVer>
 
