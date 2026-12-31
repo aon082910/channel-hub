@@ -2,6 +2,8 @@
 // no pre-recorded clip needed. Mirrors the "Returning Soon" screen Plex Live TV shows between
 // programs, but generated fresh per gap so the countdown and title are always accurate.
 
+import { KEYFRAME_ARGS } from "./encoding.js";
+
 function escapeDrawtext(text: string): string {
   // Order matters: backslash first, then the characters drawtext/filtergraph treat specially.
   // "%" has no working escape in drawtext's text= value (it's reserved for %{...} expansion,
@@ -32,13 +34,14 @@ export function buildReturningSoonArgs(nextTitle: string, totalSec: number, offs
   return [
     "-hide_banner",
     "-loglevel", "error",
-    "-f", "lavfi", "-i", `color=c=0x1a2340:s=1280x720:d=${clipDuration}`,
-    "-f", "lavfi", "-i", `anullsrc=r=44100:cl=stereo`,
+    "-re", "-f", "lavfi", "-i", `color=c=0x1a2340:s=1280x720:d=${clipDuration}`,
+    "-re", "-f", "lavfi", "-i", `anullsrc=r=44100:cl=stereo`,
     "-filter_complex", filterComplex,
     "-map", "[v]",
     "-map", "1:a",
     "-t", clipDuration,
     "-c:v", "libx264", "-preset", "veryfast",
+    ...KEYFRAME_ARGS,
     "-c:a", "aac", "-b:a", "160k",
     "-f", "mpegts",
     "-mpegts_flags", "resend_headers",
