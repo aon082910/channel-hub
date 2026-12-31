@@ -38,7 +38,8 @@ async function watch(streamUrl, name) {
   return file;
 }
 const FIELDS = "stream=codec_name,width,height,pix_fmt,sample_aspect_ratio,r_frame_rate,sample_rate,channels";
-const format = (file) => String(spawnSync("ffprobe", ["-v", "error", "-show_entries", FIELDS, "-of", "compact", file]).stdout).trim().split(/\s+/).filter((l) => l.startsWith("stream|")).slice(0, 2).join("\n");
+// Older versions of ffprobe print the streams twice, the first time with "program|" in front.
+const format = (file) => [...new Set(String(spawnSync("ffprobe", ["-v", "error", "-show_entries", FIELDS, "-of", "compact", file]).stdout).match(/stream\|codec_name=\S+/g))].sort().reverse().join("\n");
 
 test("items of every kind, and the returning-soon picture, come out in one format", { skip: !hasFfmpeg }, async () => {
   const clips = [
