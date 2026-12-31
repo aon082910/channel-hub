@@ -55,7 +55,8 @@ export function startItemFeed(channel: Channel, dest: Writable, options: ItemFee
     }
     const replaced = failures >= MAX_FAILURES;
     const lengthMs = replaced ? Math.min(remainingMs, FILLER_MS) : remainingMs;
-    const dueAt = Date.now() + lengthMs;
+    const startedAt = Date.now();
+    const dueAt = startedAt + lengthMs;
 
     const current = replaced
       ? spawnItemStream(standIn(channel, item), offsetMs, lengthMs)
@@ -77,7 +78,8 @@ export function startItemFeed(channel: Channel, dest: Writable, options: ItemFee
       }
       // Ended too early: a missing file, a dead source, an encoder that does not start. Starting it again at
       // once would keep a CPU core busy for every viewer until the item is over.
-      failures++;
+      // A break after a good minute is a new problem, not one more of the last.
+      failures = Date.now() - startedAt > FILLER_MS ? 1 : failures + 1;
       const waitMs = replaced ? FILLER_RETRY_MS : failures < MAX_FAILURES ? failures * RETRY_MS : 0;
       timer = setTimeout(playNext, Math.min(waitMs, leftMs));
     };
