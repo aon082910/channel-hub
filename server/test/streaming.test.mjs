@@ -47,6 +47,20 @@ test("when the HLS muxer dies, the item's ffmpeg is ended too", async () => {
   assert.ok(await until(() => !alive(item)), "the item's ffmpeg still runs");
 });
 
+for (const [what, script] of [["dies while video is written to it", "setTimeout(()=>process.exit(1),200)"], ["does not start", "missing"]]) {
+  test(`an HLS muxer that ${what} does not stop the server`, async () => {
+    fakeFfmpeg((args) => (isMuxer(args) ? script : FAST));
+    const errors = [];
+    const onError = (err) => errors.push(err.code);
+    process.on("uncaughtException", onError);
+    await assert.rejects(hls.buildHls(channelPlaying("x.mp4")), /HLS/);
+    await sleep(300);
+    process.off("uncaughtException", onError);
+    assert.deepEqual(errors, []);
+    assert.deepEqual(hls.activeHlsChannelIds(), []);
+  });
+}
+
 const isFiller = (args) => args.includes("lavfi");
 
 for (const [what, script] of [["an item that cannot be played", "process.exit(1)"], ["an ffmpeg that is not there", "missing"]]) {
