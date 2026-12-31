@@ -1,7 +1,7 @@
 import { spawn, ChildProcessByStdio } from "node:child_process";
 import type { Readable } from "node:stream";
 import type { ScheduledItem } from "../types.js";
-import { KEYFRAME_ARGS, videoCodecArgs } from "./encoding.js";
+import { AUDIO_ARGS, KEYFRAME_ARGS, videoCodecArgs } from "./encoding.js";
 import { buildReturningSoonArgs } from "./filler.js";
 import { resolveStreamUrl } from "./streamUrl.js";
 
@@ -26,8 +26,7 @@ function buildItemArgs(item: ScheduledItem, seekMs: number, lengthMs: number): s
     "-t", (Math.max(lengthMs, 100) / 1000).toFixed(2),
     ...videoCodecArgs(),
     ...KEYFRAME_ARGS,
-    "-c:a", "aac",
-    "-b:a", "160k",
+    ...AUDIO_ARGS,
     "-f", "mpegts",
     "-mpegts_flags", "resend_headers",
     "pipe:1",
