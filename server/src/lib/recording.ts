@@ -13,6 +13,11 @@ fs.mkdirSync(RECORDINGS_DIR, { recursive: true });
 const activeProcs = new Map<string, ChildProcess>();
 const endedByUs = new Set<string>();
 
+/** For the start of the server, when nothing can be recording: a crash or power cut left these rows behind. */
+export function failUnfinishedRecordings(): void {
+  db.prepare("UPDATE recordings SET status = 'failed', completed_at = ? WHERE status = 'recording'").run(Date.now());
+}
+
 export function startRecording(channel: Channel, durationMinutes: number): Recording {
   const id = uuid();
   const fileName = `${channel.name.replace(/[^\w.-]+/g, "_")}_${Date.now()}.ts`;
