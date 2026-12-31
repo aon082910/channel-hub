@@ -1,13 +1,12 @@
 // How every item is encoded, so that a channel is one even stream from item to item.
 
-const HW_ENCODER = process.env.HW_ENCODER; // "nvenc" | "vaapi" | "qsv" | "videotoolbox" | undefined for software
-
 export function videoCodecArgs(): string[] {
-  switch (HW_ENCODER) {
+  switch (process.env.HW_ENCODER) { // "nvenc" | "vaapi" | "qsv" | "videotoolbox" | undefined for software
     case "nvenc":
       return ["-c:v", "h264_nvenc", "-preset", "p4"];
     case "vaapi":
-      return ["-vaapi_device", "/dev/dri/renderD128", "-c:v", "h264_vaapi"];
+      // h264_vaapi takes only pictures that are already on the graphics card.
+      return ["-vaapi_device", "/dev/dri/renderD128", "-vf", "format=nv12,hwupload", "-c:v", "h264_vaapi"];
     case "qsv":
       return ["-c:v", "h264_qsv"];
     case "videotoolbox":
