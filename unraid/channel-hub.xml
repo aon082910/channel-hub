@@ -28,6 +28,9 @@ home -- point it at your media, add channels, and go.
   <ExtraSearchTerms>live tv channel epg xmltv m3u hdhomerun plex jellyfin emby dvr broadcast bumper commercial</ExtraSearchTerms>
   <Requires/>
   <Changes>
+### 1.3.3 (2026-12-31)
+- A recording that cannot start ffmpeg fails on its own instead of stopping the server.
+
 ### 1.3.2 (2026-12-31)
 - Channels play at normal speed, and a slow viewer no longer fills the memory.
 - An item that cannot be played is tried again slowly, then replaced by a picture for a minute.
