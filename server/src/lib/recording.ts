@@ -56,6 +56,8 @@ export function startRecording(channel: Channel, durationMinutes: number): Recor
 
   const timer = setTimeout(() => stopRecording(id), durationMs);
 
+  // ffmpeg missing or not startable: without a listener this event ends the server. "close" follows it and marks the recording failed.
+  proc.on("error", (err) => console.error(`[recording] ffmpeg: ${err.message}`));
   proc.on("close", (code) => {
     clearTimeout(timer);
     activeProcs.delete(id);
