@@ -6,7 +6,7 @@ import { db } from "../db.js";
 import type { Channel } from "../types.js";
 import { generateXmltv } from "../lib/xmltv.js";
 import { generateM3u } from "../lib/m3u.js";
-import { streamChannel } from "../lib/ffmpeg.js";
+import { streamChannel } from "../lib/itemFeed.js";
 import { buildHls, hlsSegmentPath } from "../lib/hls.js";
 import { discoverPayload, deviceXml, baseUrl } from "../lib/hdhr.js";
 import { listAuth, streamAuth, withStreamToken, STREAM_TOKEN } from "../lib/auth.js";

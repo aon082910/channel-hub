@@ -17,6 +17,7 @@ import { startSsdpResponder } from "./lib/ssdp.js";
 import { dashboardAuth, authEnabled } from "./lib/auth.js";
 import { initScanSchedules } from "./lib/scanScheduler.js";
 import { scrubStoredTokens } from "./lib/streamUrl.js";
+import { failUnfinishedRecordings } from "./lib/recording.js";
 import { stopOnSignal } from "./lib/shutdown.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -51,6 +52,8 @@ app.use(express.static(webDist));
 app.get("*", (_req, res) => {
   res.sendFile(path.join(webDist, "index.html"));
 });
+
+failUnfinishedRecordings(); // before listening, so that it can never meet a new recording
 
 const port = Number(process.env.PORT ?? 8085);
 const server = app.listen(port, () => {

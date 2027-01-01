@@ -129,7 +129,11 @@ test("a manual channel plays its items in order and shows in the catalog", async
   assert.ok(n.json.now.remainingMs > 0 && n.json.now.remainingMs <= 30 * 60000);
   const up = n.json.upcoming.map((i) => i.title);
   assert.ok(up.length >= 4, n.text);
-  for (let i = 1; i < up.length; i++) assert.notEqual(up[i], up[i - 1], "sequential channel alternates its two items");
+  // The order starts anew each local day, so the same item may play on both sides of midnight.
+  const day = (item) => new Date(item.startMs).toDateString();
+  for (let i = 1; i < up.length; i++) {
+    if (day(n.json.upcoming[i]) === day(n.json.upcoming[i - 1])) assert.notEqual(up[i], up[i - 1], "sequential channel alternates its two items");
+  }
   assert.deepEqual([...new Set(up)].sort(), ["Pilot", "Second"]);
   assert.equal((await api("GET", "/api/channels/nope/now")).status, 404);
 

@@ -27,6 +27,7 @@ export async function scanJellyfin(source: MediaSource, flavor: "jellyfin" | "em
   const viewsRes = await fetch(`${base}/Items?Recursive=true&IncludeItemTypes=Movie,Episode&Fields=${FIELDS}`, {
     headers: authHeader,
   });
+  if (!viewsRes.ok) throw new Error(`${flavor} answered ${viewsRes.status}`);
   const data = (await viewsRes.json()) as { Items: any[] };
 
   const results: JellyfinScanResult[] = [];
